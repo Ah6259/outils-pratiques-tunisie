@@ -561,8 +561,8 @@ async function passJournee() {
   check("paiement : logos D17 / IZI dans les boutons, étape 2 pour les deux applications, bouton « ? » avec les deux écrans d'exemple", ["d17.png", "izi.png", "transfert-d17.svg", "transfert-izi.svg"].every(f => existsSync(join(root, "assets/paiement", f))) && /class="appli-btn"[^>]*><img src="\.\.\/assets\/paiement\/d17\.png"/.test(lire("pass/index.html")) && /class="aide-transfert"/.test(lire("pass/index.html")) && /Transfert d’argent/.test(lire("pass/index.html")));
   check("paiement simple et rassurant (règle commune du 08/10/2026) : 3 étapes numérotées, phrase de confiance, description de l'offre cachée quand « Paiement » est ouvert", /<ol class="paie-etapes">/.test(lire("pass/index.html")) && /class="paie-confiance"/.test(lire("pass/index.html")) && /class="avantages[^"]*masque-si-paiement/.test(lire("pass/index.html")) && lire("assets/style.css").includes(":has(> details.paiement[open]) > .masque-si-paiement{display:none}"));
   const wa = d.getElementById("pass-preuve");
-  check("pass/ : bouton vert « Envoyer la preuve de paiement par WhatsApp » vers wa.me/21624321390, texte prérempli", !!wa && wa.classList.contains("btn-wa") &&
-    wa.href.startsWith("https://wa.me/21624321390?text=") && decodeURIComponent(wa.href).includes("Pass Journée") && t(wa).includes("Envoyer la preuve de paiement par WhatsApp"));
+  check("pass/ : bouton vert « J'ai payé : envoyer la capture du reçu » (+ « Sans capture… ») vers wa.me/21624321390, texte prérempli", !!wa && wa.classList.contains("btn-wa") &&
+    wa.href.startsWith("https://wa.me/21624321390?text=") && decodeURIComponent(wa.href).includes("J'ai payé 7 DT, je joins la capture du paiement pour Outils pratiques Tunisie — Pass Journée (24 heures).") && t(wa).includes("J'ai payé : envoyer la capture du reçu") && t(wa.nextElementSibling).includes("Sans capture et sans paiement reçu, votre Pass n'est pas ouvert."));
   const form = d.getElementById("pass-form");
   check("pass/ : formulaire Formspree mwlpakqj (nom, téléphone, case conditions, piège)", form.getAttribute("action") === "https://formspree.io/f/mwlpakqj" &&
     !!form.querySelector("[name=nom]") && !!form.querySelector("[name=telephone]") && !!form.querySelector("input[name=conditions][type=checkbox]") &&
@@ -623,8 +623,8 @@ async function passJournee() {
   check("commande : paiement en 3 étapes (D17 / IZI, 24 321 390, écrans d'exemple) avec MOTIF = le code",
     apresP.querySelectorAll("ol.paie-etapes > li").length === 3 && t(apresP).includes("24 321 390") && !!apresP.querySelector(".aide-transfert") &&
     t(apresP.querySelector("ol.paie-etapes > li:nth-child(3)")).includes("Motif") && t(apresP.querySelector(".motif-code")) === codeVu);
-  check("commande : bouton vert WhatsApp pré-rempli AVEC le code ET le nom (« Voici ma preuve de paiement — Outils pratiques Tunisie — code … — <nom> — Pass Journée », 25/11/2026)",
-    waApres.startsWith("https://wa.me/21624321390?text=") && waApres.includes("Voici ma preuve de paiement — Outils pratiques Tunisie — code " + codeVu + " — Test Client — Pass Journée"));
+  check("commande : bouton vert WhatsApp pré-rempli AVEC le code ET le nom (« J'ai payé 7 DT, je joins la capture du paiement pour Outils pratiques Tunisie — code … — Pass Journée (24 heures) — <nom>. », 29/11/2026)",
+    waApres.startsWith("https://wa.me/21624321390?text=") && waApres.endsWith("J'ai payé 7 DT, je joins la capture du paiement pour Outils pratiques Tunisie — code " + codeVu + " — Pass Journée (24 heures) — Test Client."));
   check("commande : ce qui se passe ensuite (activation, code essayé tout seul, 24 heures à partir de l'activation) + filet « code oublié dans le motif »",
     t(apresP).includes("nous activons ce code") && t(apresP).includes("le code est essayé tout seul") && t(apresP).includes("24 heures à partir de l'activation") &&
     t(apresP).includes("Vous avez oublié le code dans le motif ? Ce n'est pas grave : envoyez quand même la preuve sur WhatsApp, nous retrouvons votre demande."));
@@ -723,8 +723,8 @@ async function passJournee() {
       await pause(300); const em = [...wv.document.querySelectorAll("#apres-pass .email-auto")];
       check(`EMAIL_AUTO = false (${lg}) : la phrase de l'e-mail est cachée`, em.length === 1 && em[0].hidden);
     }
-    check("WhatsApp en arabe : « هذا وصل الدفع — أدوات عملية تونس — الرمز WXYZ-K7M3 — باقة اليوم … »",
-      decodeURIComponent(dx.getElementById("pass-preuve-apres").href).includes("هذا وصل الدفع — أدوات عملية تونس — الرمز WXYZ-K7M3 — باقة اليوم"));
+    check("WhatsApp en arabe : « دفعت 7 دنانير، وأرفق صورة الوصل لـأدوات عملية تونس — الرمز WXYZ-K7M3 — باقة اليوم (24 ساعة). »",
+      decodeURIComponent(dx.getElementById("pass-preuve-apres").href).endsWith("دفعت 7 دنانير، وأرفق صورة الوصل لـأدوات عملية تونس — الرمز WXYZ-K7M3 — باقة اليوم (24 ساعة)."));
     wx = await ouvrir("pass/index.html", { lang: "ar" }); dx = wx.document; const fa = dx.getElementById("pass-form"), ea = [];
     const emA = [];
     wx.fetch = (u, o) => { if (/api-email\.clicvia\.com/.test(u)) emA.push(JSON.parse(o.body)); else ea.push(Object.fromEntries(o.body.entries())); return Promise.resolve({ ok: true, status: 200 }); };
@@ -735,8 +735,8 @@ async function passJournee() {
     fa.dispatchEvent(new wx.Event("submit", { bubbles: true, cancelable: true })); await pause(30);
     check("formulaire arabe : après l'envoi, code au bon format, même code à Formspree et dans pour_activer",
       ea.length === 1 && FORME.test(t(dx.getElementById("code-commande"))) && ea[0].code === t(dx.getElementById("code-commande")) && ea[0].pour_activer.endsWith("; code: " + ea[0].code));
-    check("formulaire arabe : WhatsApp « هذا وصل الدفع — أدوات عملية تونس — الرمز <CODE> — <الاسم> — باقة اليوم … » (code ET nom), nom absent de la mémoire",
-      decodeURIComponent(dx.getElementById("pass-preuve-apres").href).includes("هذا وصل الدفع — أدوات عملية تونس — الرمز " + ea[0].code + " — Test — باقة اليوم")
+    check("formulaire arabe : WhatsApp « دفعت 7 دنانير، وأرفق صورة الوصل لـأدوات عملية تونس — الرمز <CODE> — باقة اليوم (24 ساعة) — <الاسم>. » + «دفعت: أرسل صورة الوصل», nom absent de la mémoire",
+      decodeURIComponent(dx.getElementById("pass-preuve-apres").href).endsWith("دفعت 7 دنانير، وأرفق صورة الوصل لـأدوات عملية تونس — الرمز " + ea[0].code + " — باقة اليوم (24 ساعة) — Test.") && t(dx.getElementById("pass-preuve-apres")).includes("دفعت: أرسل صورة الوصل") && t(dx.getElementById("pass-preuve-apres").nextElementSibling).includes("بدون صورة الوصل وبدون وصول الدفع، لا تُفتح باقتك.")
       && !/"Test"|a@b\.tn/.test(wx.localStorage.getItem("pass-commande") || ""));
     check("e-mail automatique (AR) : demande au service en langue ar, avec CE code, le nom, l'e-mail et la formule exacte",
       emA.length === 1 && emA[0].site === "outils" && emA[0].langue === "ar" && emA[0].code === ea[0].code && emA[0].nom === "Test" && emA[0].email === "a@b.tn" && emA[0].formule === "Pass Journée - 7 DT - 24 heures");

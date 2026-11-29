@@ -226,10 +226,10 @@ async function reverifierPass() {
    est fait par le MODULE COMMUN assets/pass-commun.js (copie exacte de projets-ahmed, ne pas la modifier ici) avec le réglage de ce site
    assets/pass-reglages.js (chargés seulement par pass/). Ici restent les liens WhatsApp de départ et la fin d'une commande activée. */
 function joliCode(c) { return c.slice(0, 4) + "-" + c.slice(4); }
-// message WhatsApp de la preuve SANS commande (bouton de l'offre) ; avec une commande, le module met code + nom + formule
+// message WhatsApp de la preuve SANS commande (bouton de l'offre, décision d'Ahmed du 29/11/2026) ; avec une commande, le module met prix + code + formule + nom
 function lienPreuve() {
   const site = T("Outils pratiques Tunisie", "أدوات عملية تونس");
-  return "https://wa.me/" + PASS.whatsapp + "?text=" + encodeURIComponent(T("Voici ma preuve de paiement — " + site + " — Pass Journée", "هذا وصل الدفع — " + site + " — باقة اليوم"));
+  return "https://wa.me/" + PASS.whatsapp + "?text=" + encodeURIComponent(T("J'ai payé 7 DT, je joins la capture du paiement pour " + site + " — Pass Journée (24 heures).", "دفعت 7 دنانير، وأرفق صورة الوصل لـ" + site + " — باقة اليوم (24 ساعة)."));
 }
 function majLiensPreuve() {
   document.querySelectorAll("#pass-preuve, #pass-preuve-apres").forEach(a => a.setAttribute("href", lienPreuve()));
