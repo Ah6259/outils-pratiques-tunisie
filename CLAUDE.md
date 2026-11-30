@@ -335,4 +335,4 @@ Fichier lu automatiquement par Claude Code au début de chaque session dans ce d
 - Garde-fou : le test du site (`verifierSite`) refuse une étape écrite à la main ou différente du module, un style ou un logo différent du module.
   Améliorer l'étape = le module (projets-ahmed), puis `synchroniser.py`, reconstruire, tests, envoyer (robot `pass-commun.yml`).
 - Sources HTML (`tools/sources/pass/index.html`) : chaque `<div class="paie" data-paie="…">` est REFAIT d'après le module par `construire.py`
-  (`PCT.remplir_paiement`) ; seuls le montant et le motif « avant » des sources sont gardés. Version `?v=20261130b`.
+  (`PCT.remplir_paiement`) ; seuls le montant et le motif « avant » des sources sont gardés. Version `?v=20261130c`.
