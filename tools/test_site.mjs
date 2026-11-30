@@ -16,6 +16,11 @@ const lireSource = f => existsSync(join(root, "tools/sources", f)) ? readFileSyn
 const versionAr = (chemin, lang) => lang === "ar" && existsSync(join(root, "ar", chemin)) ? "ar/" + chemin : chemin;
 let erreurs = 0;
 const check = (desc, cond) => { console.log((cond ? "OK   " : "FAIL ") + desc); if (!cond) erreurs++; };
+{ // 30/11/2026 (Ahmed : « tous les sites ont la même chose ») : textes communs du parcours d'achat = ceux du module (bloc PARCOURS de
+  // assets/pass-commun.js), écrits dans des éléments data-pc ; aucun message WhatsApp ni texte commun écrit à la main (pages et scripts)
+  const { verifierSite } = await import((await import("node:url")).pathToFileURL(join(root, "tools/pass_commun_textes.mjs")).href);
+  const pb = verifierSite(root);
+  check("textes communs du parcours d'achat = module commun (data-pc), aucun écrit à la main" + (pb.length ? " : " + pb.slice(0, 3).join(" | ") : ""), !pb.length); }
 const proche = (a, b) => Math.abs(a - b) < 0.0015;   // au millime près
 
 // ---- 1. Calculs comparés à des résultats de référence -----------------------

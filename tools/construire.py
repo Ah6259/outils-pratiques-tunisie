@@ -23,6 +23,13 @@ import sys
 
 ICI = os.path.dirname(os.path.abspath(__file__))
 RACINE = os.path.dirname(ICI)
+# Textes COMMUNS du parcours d'achat (30/11/2026, Ahmed : « tous les sites ont la même chose ») : dans les sources, chaque texte commun
+# (bouton « J'ai payé : envoyer la capture du reçu », « Sans capture… », numéro de commande, filet, « Nouvelle commande », étapes du
+# paiement…) est un <span data-l="…" data-pc="clé"> ; la construction y écrit le texte du module commun (assets/pass-commun.js, bloc
+# PARCOURS) : changer un texte = le module, jamais les sources (tools/pass_commun_textes.py, copie du module de projets-ahmed).
+sys.path.insert(0, os.path.join(RACINE, "tools"))
+import pass_commun_textes as PCT  # noqa: E402
+PARCOURS = PCT.lire(os.path.join(RACINE, "assets", "pass-commun.js"))
 SOURCES = os.path.join(ICI, "sources")
 sys.path.insert(0, ICI)
 import lastmod  # noqa: E402  (dates honnêtes du plan du site, 25/11/2026)
@@ -152,6 +159,7 @@ def versions(source, chemin, miroir, textes):
     if not m:
         raise SystemExit(f"ÉCHEC - {chemin or 'accueil'} : balise <html lang=\"fr\" dir=\"ltr\" translate=\"no\" data-racine=…> attendue")
     racine = m.group(1)                                   # "" pour l'accueil, "../" pour credit/, "../../" pour pass/conditions/
+    source = PCT.remplir(source, PARCOURS)                # textes communs du parcours d'achat (module commun)
     tx = textes.get(chemin) or {}
     titre_ar, desc_ar = tx.get("titre", "").strip(), tx.get("description", "").strip()
     if not titre_ar or not desc_ar:
