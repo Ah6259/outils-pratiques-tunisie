@@ -3,11 +3,12 @@
    Formule classique des prêts à échéances constantes : M = C × r / (1 − (1 + r)^−n), r = taux annuel / 12. */
 
 const REGLES_CREDIT = {
-  verifie: "05/10/2026",
+  verifie: "02/12/2026",
   // Taux moyen du marché monétaire (TMM) publié par la Banque centrale de Tunisie (page d'accueil, « Principaux taux »).
-  // Relevé à la main le 05/10/2026 : « Taux moyen du marché monétaire (TMM) du mois de Septembre 2026 : 7,00000 % ».
+  // Relevé à la main le 05/10/2026 : « … du mois de Septembre 2026 : 7,00000 % » ; le 02/12/2026, le robot de surveillance a lu
+  // sur bct.gov.tn « … du mois de Novembre 2026 : 6,99000 % » (code 5) : mis à jour par la tâche « Réparer les robots rouges ».
   // Conditions BCT : citation exacte + site cité comme source + lien qui s'ouvre dans une nouvelle fenêtre.
-  tmm: { taux: 7.00, mois: "2026-09", source: "https://www.bct.gov.tn/" },
+  tmm: { taux: 6.99, mois: "2026-11", source: "https://www.bct.gov.tn/" },
   tmmValableJours: 75,        // au-delà (date du visiteur), la page invite à vérifier le dernier TMM publié
   dureeMaxMois: 600           // garde-fou de saisie (50 ans)
 };
