@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """Scénarios du robot de surveillance (verifier_regles.py), sur une COPIE du site.
 Usage : python tools/test_robot.py   (à relancer après toute modification du robot)"""
+import re
 import datetime as dt
 import shutil
 import sys
@@ -137,11 +138,14 @@ check("TMM : page changée ou valeur absurde -> erreur (pas de faux chiffre)",
       leve(b"<html>maintenance</html>") and leve(b"(TMM) du mois de Septembre 2026: <b>0</b>") and leve(b"(TMM) du mois de Brumaire 2026: <b>7</b>"))
 preuve = ICI.parent / "preuves conditions d'utilisation" / "2026-10-05" / "sources-officielles-credit-autoentrepreneur-retenue" / "bct-accueil-TMM-septembre-2026.html"
 if preuve.exists():
-    check("TMM : page BCT sauvegardée le 05/10/2026 -> même TMM que le site", m.extraire_tmm(preuve.read_bytes()) == m.lire_tmm_site())
+    check("TMM : page BCT sauvegardée le 05/10/2026 -> 7,00 % (septembre 2026)", m.extraire_tmm(preuve.read_bytes()) == (7.0, "2026-09"))
 else:
     print("SAUTÉ page BCT sauvegardée (dossier des preuves absent, normal sur GitHub)")
 
 d = copie()
+# scénarios écrits pour un site à 7,00 % (septembre 2026) : on fixe ce TMM dans la copie (le vrai TMM du site change chaque mois)
+cc = d / "assets" / "calcul-credit.js"
+cc.write_text(re.sub(r'tmm: \{ taux: [\d.]+, mois: "\d{4}-\d{2}"', 'tmm: { taux: 7.00, mois: "2026-09"', cc.read_text(encoding="utf-8")), encoding="utf-8")
 credit_avant = (d / "assets" / "calcul-credit.js").read_text(encoding="utf-8")
 code, m = lancer(d, identique, dt.date(2026, 11, 1), tmm=lambda: (7.0, "2026-10"))
 check("TMM identique, mois suivant publié (1er novembre) -> code 0, pas d'alerte", code == 0)

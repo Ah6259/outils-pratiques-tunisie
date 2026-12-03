@@ -48,7 +48,7 @@ Fichier lu automatiquement par Claude Code au début de chaque session dans ce d
 ## Règles des nouveaux calculateurs (05/10/2026) — sources officielles sauvegardées (dossier parent, hors dépôt :
 `preuves conditions d'utilisation/2026-10-05/sources-officielles-credit-autoentrepreneur-retenue/`)
 - **Crédit** (`assets/calcul-credit.js`, `REGLES_CREDIT`) : M = C × r ÷ (1 − (1 + r)^−n), r = taux annuel ÷ 12 ; chaque ligne au millime,
-  la dernière solde le capital. **TMM** = `REGLES_CREDIT.tmm` (septembre 2026 : 7,00 %, page d'accueil de la BCT, « Principaux taux ») ;
+  la dernière solde le capital. **TMM** = `REGLES_CREDIT.tmm` (novembre 2026 : 6,99 %, lu par le robot le 02/12/2026 et reporté par la tâche « Réparer les robots rouges » ; septembre : 7,00 %), page d'accueil de la BCT, « Principaux taux ») ;
   conditions BCT : citation exacte, BCT citée, lien en nouvelle fenêtre. Après 75 jours (date du visiteur) la page invite à vérifier.
   Références vérifiées à la main : 100 000 DT, 10 %, 20 ans → 965,022 ; 12 000 DT, 12 %, 12 mois → 1 066,185 (intérêts 794,226).
 - **Auto-entrepreneur** (`assets/calcul-auto.js`, `REGLES_AE`) : DGI (jibaya.tn, FAQ) — plafond 75 000 DT, impôt 200 DT (zone communale)
@@ -67,7 +67,7 @@ Fichier lu automatiquement par Claude Code au début de chaque session dans ce d
    `node tools/test_sw.mjs` (service worker : réseau d'abord, exclusions, meta iPhone ; accepte un dossier en argument),
    `node tools/test_avis.mjs` (Votre avis : section, pied de page de toutes les pages, CSP, envoi simulé ; accepte un dossier en argument).
    jsdom s'installe une fois par PC : `npm install --no-save --no-package-lock jsdom` (node_modules ignoré).
-2. Changer le `?v=` des fichiers `assets/` dans **toutes** les pages, **une seule version pour tout le site** (actuelle : `20261129a`) — les tests le vérifient.
+2. Changer le `?v=` des fichiers `assets/` dans **toutes** les pages, **une seule version pour tout le site** (actuelle : `20261202a`) — les tests le vérifient.
 3. Capture mobile 340/390 px en français ET en arabe si l'affichage change : Chrome sans écran sur une page HTML locale
    contenant deux `<iframe>` (340 et 390 px) vers les fichiers `file:///…?lang=fr|ar` (la fenêtre de Chrome sans écran ne descend
    pas sous ~500 px ; l'anti-iframe de page.js laisse passer `file:`).

@@ -135,6 +135,11 @@ const propre = w => !/NaN|undefined|Infinity|\[object/.test(w.document.querySele
 const PAGES = ["credit/index.html", "auto-entrepreneur/index.html", "retenue-source/index.html"];
 
 // --- crédit
+// TMM officiel affiché = celui de REGLES_CREDIT (mis à jour à la main quand la BCT publie un nouveau TMM)
+const SRC_CREDIT = readFileSync(join(root, "assets/calcul-credit.js"), "utf8");
+const [, TMM_S, TMM_A, TMM_M] = SRC_CREDIT.match(/tmm: \{ taux: ([\d.]+), mois: "(\d{4})-(\d{2})"/);
+const TMM = +TMM_S, TMM_TXT = TMM.toFixed(2).replace(".", ",") + " %";
+const TMM_MOIS = ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"][+TMM_M - 1] + " " + TMM_A;
 let w = await page("credit/index.html"), d = w.document;
 check("page crédit : mensualité affichée au chargement (120 000 DT, 10 %, 20 ans -> 1 158,026)", texte(d.getElementById("grand")).includes("1 158,026"));
 check("page crédit : 240 mois + 20 lignes d'année dans le tableau d'amortissement", d.querySelectorAll("#amort tbody tr").length === 260);
@@ -143,9 +148,10 @@ saisir(w, "prix", "100000"); saisir(w, "apport", "0");
 check("page crédit : 100 000 DT -> 965,022", texte(d.getElementById("grand")).includes("965,022"));
 cliquer(w, "mode", "tmm");
 check("page crédit : mode TMM affiche le TMM officiel, sa date et la BCT", !d.getElementById("bloc-tmm").classList.contains("cache")
-  && texte(d.getElementById("tmm-info")).includes("7,00 %") && texte(d.getElementById("tmm-info")).includes("septembre 2026")
+  && texte(d.getElementById("tmm-info")).includes(TMM_TXT) && texte(d.getElementById("tmm-info")).includes(TMM_MOIS)
   && d.querySelector("#tmm-info a").href.includes("bct.gov.tn") && d.querySelector("#tmm-info a").target === "_blank");
-check("page crédit : TMM 7 % + marge 3 % = 965,022", texte(d.getElementById("grand")).includes("965,022"));
+saisir(w, "marge", String(+(10 - TMM).toFixed(2)));   // TMM officiel du moment + marge = 10 % (02/12/2026 : le TMM change chaque mois)
+check(`page crédit : TMM ${TMM_TXT} + marge ${(10 - TMM).toFixed(2)} % = 10 % = 965,022`, texte(d.getElementById("grand")).includes("965,022"));
 saisir(w, "assurance", "0.5");
 check("page crédit : avec assurance 0,5 % -> 1 006,689", texte(d.getElementById("grand")).includes("1 006,689") && d.querySelectorAll("#barre span").length === 3);
 cliquer(w, "unite", "mois"); saisir(w, "duree", "0");
