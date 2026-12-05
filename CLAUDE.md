@@ -336,3 +336,8 @@ Fichier lu automatiquement par Claude Code au début de chaque session dans ce d
   Améliorer l'étape = le module (projets-ahmed), puis `synchroniser.py`, reconstruire, tests, envoyer (robot `pass-commun.yml`).
 - Sources HTML (`tools/sources/pass/index.html`) : chaque `<div class="paie" data-paie="…">` est REFAIT d'après le module par `construire.py`
   (`PCT.remplir_paiement`) ; seuls le montant et le motif « avant » des sources sont gardés. Version `?v=20261130c`.
+
+## 05/12/2026 — DESIGN.1 (§ 77, même amélioration que voiture.clicvia.com)
+- Contrôle commun `audit_accueils.mjs` : avant, liens du pied à 21 px (D6) et menu du haut qui défile sans signe (D5) ; après : 0 défaut (FR et ar/, 390 et 1280 px).
+  Bloc « DESIGN.1 » avant le bloc PAIEMENT-COMMUN d'assets/style.css (`footer nav a{min-height:44px}`, `.deborde-fin` estompé au bout, aussi en arabe) et avant le bloc vidéo
+  d'assets/page.js (classe `deborde-fin` sur `.menu .wrap`). Test « DESIGN.1 » de tools/test_site.mjs (vérifié par sabotage). Version ?v=20261205a.

@@ -389,6 +389,12 @@ html[dir="rtl"] .paie-etapes>li::before{left:auto;right:12px}
 .lies-liste b{color:var(--vert-fonce)}
 .lies-liste small{display:block;font-size:13px;color:var(--doux);margin-top:2px}
 .lies-pass{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0;font-size:14px;font-weight:700;color:var(--texte)}
+/* DESIGN.1 (§ 77, décembre 2026, même règle que voiture.clicvia.com) :
+   liens du pied de page à 44 px à toucher (ils faisaient 21 px) ; une rangée qui défile (menu) s'estompe du côté où il reste à voir. */
+footer nav{gap:0 16px}
+footer nav a{min-height:44px;display:inline-flex;align-items:center}
+.deborde-fin{-webkit-mask-image:linear-gradient(to right,#000 78%,transparent);mask-image:linear-gradient(to right,#000 78%,transparent)}
+[dir="rtl"] .deborde-fin{-webkit-mask-image:linear-gradient(to left,#000 78%,transparent);mask-image:linear-gradient(to left,#000 78%,transparent)}
 /*PAIEMENT-COMMUN-DEBUT*/
 /* ÉTAPE DE PAIEMENT COMMUNE (règle § 74) : recopiée depuis le module commun du Pass (pass-commun.js, bloc PAIEMENT) par synchroniser.py. NE PAS MODIFIER ICI. */
 .paie-applis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px;max-width:300px}
