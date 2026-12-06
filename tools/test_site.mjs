@@ -21,6 +21,17 @@ const check = (desc, cond) => { console.log((cond ? "OK   " : "FAIL ") + desc); 
   const { verifierSite } = await import((await import("node:url")).pathToFileURL(join(root, "tools/pass_commun_textes.mjs")).href);
   const pb = verifierSite(root);
   check("textes communs du parcours d'achat = module commun (data-pc), aucun écrit à la main" + (pb.length ? " : " + pb.slice(0, 3).join(" | ") : ""), !pb.length); }
+{ // 06/12/2026 (étude « Pass sans achat », « plus de confiance ») : formulaire d'achat JUSTE sous le prix (offre), avant « Comment ça marche ? »,
+  // « J'ai un code » toujours avant l'offre ; vendeur nommé (Clicvia, clicvia.com) dans l'étape de paiement ; FR et AR
+  for (const f of ["pass/index.html", "ar/pass/index.html"]) {
+    const h = lire(f), iForm = h.indexOf('id="pass-form"'), iOffre = h.search(/<section class="offre-pro" id="offre"/);
+    check(`${f} : formulaire d'achat juste sous l'offre (avant « Comment ça marche ? »), « J'ai un code » avant l'offre`,
+      iOffre > 0 && iForm > iOffre && h.indexOf('id="code-acces"') < iOffre && h.indexOf('class="etapes"') > iForm
+      && !/<section\b/.test(h.slice(h.indexOf("</section>", iOffre), h.lastIndexOf("<section", iForm))));
+    check(`${f} : vendeur nommé (Clicvia, clicvia.com) dans l'étape de paiement`, /<p class="paie-vendeur"><span[^>]*data-pc="paieVendeur">[^<]*Clicvia[^<]*clicvia\.com/.test(h));
+  }
+}
+
 const proche = (a, b) => Math.abs(a - b) < 0.0015;   // au millime près
 
 // ---- 1. Calculs comparés à des résultats de référence -----------------------
@@ -721,7 +732,7 @@ async function passJournee() {
     check("retour en arabe : bandeau « طلبك المعلّق » + « في انتظار دفعتك », phrase « هذا رقم طلبك… », « يصلك أيضًا… », filet « نسيت الرمز… »",
       t(dx.getElementById("commande-attente")).includes("طلبك المعلّق") && t(dx.getElementById("commande-statut")).includes("في انتظار دفعتك") &&
       ap.includes("هذا رقم طلبك: اكتبه في خانة سبب الدفع، يساعدنا على التعرّف على دفعتك.") && ap.includes("يصلك أيضًا عبر البريد الإلكتروني.") &&
-      ap.includes("نسيت الرمز في سبب الدفع؟ لا بأس: أرسل الوصل على واتساب وسنجد طلبك.") && ap.includes("24321390") && !/[A-Za-z]{4,}/.test(ap.replace(/WXYZ-K7M3|D17|IZI|izi|Flouci|Wafacash|iPhone/g, "")));
+      ap.includes("نسيت الرمز في سبب الدفع؟ لا بأس: أرسل الوصل على واتساب وسنجد طلبك.") && ap.includes("24321390") && !/[A-Za-z]{4,}/.test(ap.replace(/WXYZ-K7M3|D17|IZI|izi|Flouci|Wafacash|iPhone|[Cc]licvia(\.com)?/g, "")));
     { const em = [...dx.querySelectorAll("#apres-pass .email-auto")];
       check("arabe : « يصلك أيضًا عبر البريد الإلكتروني » AFFICHÉE (EMAIL_AUTO = true)", em.length === 1 && !em[0].hidden && !em[0].closest("[hidden]") && t(em[0]) === "يصلك أيضًا عبر البريد الإلكتروني."); }
     for (const lg of ["fr", "ar"]) {   // retour en arrière en un mot : EMAIL_AUTO = false cache tout et n'envoie rien

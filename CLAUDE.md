@@ -341,3 +341,9 @@ Fichier lu automatiquement par Claude Code au début de chaque session dans ce d
 - Contrôle commun `audit_accueils.mjs` : avant, liens du pied à 21 px (D6) et menu du haut qui défile sans signe (D5) ; après : 0 défaut (FR et ar/, 390 et 1280 px).
   Bloc « DESIGN.1 » avant le bloc PAIEMENT-COMMUN d'assets/style.css (`footer nav a{min-height:44px}`, `.deborde-fin` estompé au bout, aussi en arabe) et avant le bloc vidéo
   d'assets/page.js (classe `deborde-fin` sur `.menu .wrap`). Test « DESIGN.1 » de tools/test_site.mjs (vérifié par sabotage). Version ?v=20261205a.
+
+## 06/12/2026 — « Plus de confiance » sur le Pass (étude « Pass sans achat » d'Ahmed ; branche `retouches`, pas encore en ligne)
+- Vendeur nommé dans l'étape de paiement (module commun 2026-12-06a, texte `paieVendeur` : « Vendu par Clicvia (clicvia.com), éditeur de sites gratuits en Tunisie »).
+- pass/ : formulaire « Demander mon Pass Journée » juste sous l'offre (avant « Comment ça marche ? ») ; « J'ai un code » reste en haut.
+  À 390 px : formulaire à 1 588 px au lieu de 2 132 (FR), 1 399 au lieu de 1 868 (AR). Tests « juste sous l'offre » et « vendeur nommé » (FR + AR).
+  Le test « retour en arabe » accepte le nom de marque Clicvia (comme D17, Flouci). Version ?v=20261206a.
