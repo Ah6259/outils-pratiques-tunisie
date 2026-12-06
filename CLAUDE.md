@@ -349,3 +349,5 @@ Fichier lu automatiquement par Claude Code au début de chaque session dans ce d
   Le test « retour en arabe » accepte le nom de marque Clicvia (comme D17, Flouci). Version ?v=20261206a.
 - Carte de prix = vrai bouton (`button.tarif[data-choisir-formule]`, module commun `cartesFormules`) : elle amène au formulaire (curseur dans « nom ») ;
   test « la carte de prix est un vrai bouton » (FR + AR).
+- « Comment ça marche ? » COMPACT (règle commune § 66.6, Ahmed 06/12/2026) : `section.comment-pass` > `details.comment-pli` replié, titre + pastille « N étapes » ;
+  style en fin d'assets/style.css (avant PAIEMENT-COMMUN) ; test « compact (§ 66) » (vérifié par sabotage).
