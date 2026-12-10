@@ -351,3 +351,11 @@ Fichier lu automatiquement par Claude Code au début de chaque session dans ce d
   test « la carte de prix est un vrai bouton » (FR + AR).
 - « Comment ça marche ? » COMPACT (règle commune § 66.6, Ahmed 06/12/2026) : `section.comment-pass` > `details.comment-pli` replié, titre + pastille « N étapes » ;
   style en fin d'assets/style.css (avant PAIEMENT-COMMUN) ; test « compact (§ 66) » (vérifié par sabotage).
+
+## 10/12/2026 — LANGUES.LIENS (Bing : la bonne langue pour chaque recherche, même réparation que Documents)
+- Cause : le <head> était juste (hreflang, canonical, lang) mais aucune page n'avait de lien <a> lisible SANS script vers l'autre langue
+  (bouton de langue fabriqué par assets/page.js) ; ni <meta http-equiv="content-language">, ni xhtml:link dans le plan du site ;
+  des titres > 60 et descriptions > 155 caractères. Bing ne prend hreflang que comme indice faible.
+- Réparation (générateur) : tools/construire.py (tete_langues + lien_autre_langue, titre_seo/desc_seo sans « … », plan du site), titres et descriptions FR réécrits dans tools/sources/**/index.html, style .autre-langue (assets/style.css, ?v=20261210a). Chaque page FR porte « Cette page en arabe », chaque page AR « هذه الصفحة بالفرنسية »
+  (<a href hreflang rel="alternate">, avant le pied de page, 44 px) ; content-language = lang ; titre FR <= 60 (AR <= 70), description 40-155, jamais « … ».
+- Test qui bloque : tools/test_site.mjs (bloc LANGUES.LIENS) — vérifié par sabotage. Contrôle en ligne commun : `outils visibilite/liens_langues.py <site> --pages 4`.
