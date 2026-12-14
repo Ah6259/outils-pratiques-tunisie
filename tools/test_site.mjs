@@ -22,11 +22,11 @@ const check = (desc, cond) => { console.log((cond ? "OK   " : "FAIL ") + desc); 
   const pb = verifierSite(root);
   check("textes communs du parcours d'achat = module commun (data-pc), aucun écrit à la main" + (pb.length ? " : " + pb.slice(0, 3).join(" | ") : ""), !pb.length); }
 { // 06/12/2026 (étude « Pass sans achat », « plus de confiance ») : formulaire d'achat JUSTE sous le prix (offre), avant « Comment ça marche ? »,
-  // « J'ai un code » toujours avant l'offre ; vendeur nommé (Clicvia, clicvia.com) dans l'étape de paiement ; FR et AR
+  // § 87 (14/12/2026) : « J'ai un code » APRÈS le formulaire ; vendeur nommé (Clicvia, clicvia.com) dans l'étape de paiement ; FR et AR
   for (const f of ["pass/index.html", "ar/pass/index.html"]) {
     const h = lire(f), iForm = h.indexOf('id="pass-form"'), iOffre = h.search(/<section class="offre-pro" id="offre"/);
-    check(`${f} : formulaire d'achat juste sous l'offre (avant « Comment ça marche ? »), « J'ai un code » avant l'offre`,
-      iOffre > 0 && iForm > iOffre && h.indexOf('id="code-acces"') < iOffre && h.indexOf('class="etapes"') > iForm
+    check(`${f} : formulaire d'achat juste sous l'offre (avant « Comment ça marche ? »), « J'ai un code » après le formulaire (§ 87)`,
+      iOffre > 0 && iForm > iOffre && h.indexOf('id="code-acces"') > iForm && h.indexOf('class="etapes"') > iForm
       && !/<section\b/.test(h.slice(h.indexOf("</section>", iOffre), h.lastIndexOf("<section", iForm))));
     check(`${f} : « Comment ça marche ? » compact (§ 66) : replié au départ, titre + nombre d'étapes, détails dedans`,
       /<section class="carte comment-pass" id="comment-pass">\s*<details class="comment-pli"><summary><h2>[\s\S]{0,120}?(?:Comment ça marche|كيف يعمل)[\s\S]{0,80}?<\/h2><span class="comment-n">[\s\S]{0,80}?(?:étapes|خطوات)[\s\S]{0,40}?<\/summary>[\s\S]*?class="etapes"[\s\S]*?<\/details>\s*<\/section>/.test(h));
@@ -561,6 +561,14 @@ async function passJournee() {
   w.localStorage.setItem("opt-pass-v1", JSON.stringify({ code: "ABCD2345", fin: futur, verifie: 0 }));
   reseau(w, { ...LISTE, codes: [] }); await w.eval("reverifierPass()");
   check("revérification : code arrêté (absent de pass.json) -> effacé, retour au calcul gratuit", !w.localStorage.getItem("opt-pass-v1") && !w.eval("passActif()"));
+  // § 87.2 (14/12/2026) : Pass ouvert « en confiance » 24 h dès « J'ai payé » (mémoire « pass-provisoire » du module commun) ;
+  // fermé tout seul à la fin, jamais plus de 24 h, jamais pour un autre site
+  { const tp = Date.now(), prov = (debut, fin, site = "outils") => x => x.localStorage.setItem("pass-provisoire", JSON.stringify({ site, code: "ABCD-2345", debut, fin }));
+    const wp = await ouvrir("pass/index.html", { avant: prov(tp - 6e4, tp + 864e5 - 6e4) });
+    check("§ 87 : « pass-provisoire » valide (moins de 24 h) -> Pass ouvert (carte d'état et en-tête cochés)", wp.eval("passActif()") && !wp.document.getElementById("pass-etat").hidden && !!wp.document.querySelector(".entete-pass.actif"));
+    check("§ 87 : « pass-provisoire » terminé -> Pass fermé", !(await ouvrir("pass/index.html", { avant: prov(tp - 9e7, tp - 1e3) })).eval("passActif()"));
+    check("§ 87 : « pass-provisoire » de plus de 24 h (trafiqué) -> Pass fermé", !(await ouvrir("pass/index.html", { avant: prov(tp, tp + 3 * 864e5) })).eval("passActif()"));
+    check("§ 87 : « pass-provisoire » d'un autre site -> Pass fermé", !(await ouvrir("pass/index.html", { avant: prov(tp, tp + 36e5, "code-route") })).eval("passActif()")); }
   w.localStorage.setItem("opt-pass-v1", JSON.stringify({ code: "ABCD2345", fin: passe, verifie: 0 }));
   reseau(w, LISTE); await w.eval("reverifierPass()");
   check("revérification : code prolongé -> nouvelle heure de fin", JSON.parse(w.localStorage.getItem("opt-pass-v1") || "{}").fin === futur);
@@ -589,9 +597,9 @@ async function passJournee() {
     for (const [nom, val] of Object.entries(ETATS)) {
       const wx = await ouvrir("pass/index.html", { avant: x => { if (val) x.localStorage.setItem("opt-pass-v1", JSON.stringify(val)); } }), dx = wx.document;
       const bloc = dx.getElementById("code-acces"), champ = bloc && bloc.querySelector("input[name=code]"), bouton = bloc && bloc.querySelector("button[type=submit]");
-      if (!visible(wx, champ) || !visible(wx, bouton) || !(bloc.compareDocumentPosition(dx.getElementById("offre")) & 4)) mal.push(nom);
+      if (!visible(wx, champ) || !visible(wx, bouton) || !(dx.getElementById("offre").compareDocumentPosition(bloc) & 4)) mal.push(nom);
     }
-    check(`Pass : case du code visible EN HAUT de pass/ (avant l'offre) dans tous les états ${mal}`, mal.length === 0);
+    check(`Pass : case du code visible sur pass/ (après l'offre et le formulaire, § 87) dans tous les états ${mal}`, mal.length === 0);
     const wx = await ouvrir("pass/index.html", { avant: x => x.localStorage.setItem("opt-pass-v1", JSON.stringify(ETATS["un autre code non payé gardé"])) }), dx = wx.document;
     reseau(wx, LISTE);
     const cf = dx.getElementById("code-form");
@@ -727,10 +735,10 @@ async function passJournee() {
     fx.querySelector("[name=nom]").value = "Test Client"; fx.querySelector("[name=telephone]").value = "98765432";
     fx.querySelector("[name=email]").value = "client@exemple.com"; fx.querySelector("[name=conditions]").checked = true;
     fx.dispatchEvent(new wx.Event("submit", { bubbles: true, cancelable: true })); await pause(30);
-    panne = false;
-    fx.dispatchEvent(new wx.Event("submit", { bubbles: true, cancelable: true })); await pause(30);
-    check("commande : envoi raté puis nouvel essai = le MÊME code (rien gardé tant que l'envoi n'a pas réussi)",
-      envois.length === 2 && envois[0].code === envois[1].code && FORME.test(envois[0].code) && JSON.parse(wx.localStorage.getItem("pass-commande")).code === envois[0].code.replace("-", ""));
+    // § 87 (14/12/2026) : Formspree en panne mais l'e-mail automatique (Ahmed en copie) porte la commande : on CONTINUE
+    check("commande : Formspree en panne -> on continue (§ 87) : commande gardée, « Dernière étape » montrée",
+      envois.length === 1 && FORME.test(envois[0].code) && fx.hidden && !dx.getElementById("apres-pass").hidden
+      && JSON.parse(wx.localStorage.getItem("pass-commande")).code === envois[0].code.replace("-", ""));
     check("commande : code différent d'une commande à l'autre", envois[0].code !== codeVu);
     dx.getElementById("nouvelle-commande").dispatchEvent(new wx.MouseEvent("click", { bubbles: true }));
     check("commande : bouton « Nouvelle commande » -> mémoire effacée, formulaire de nouveau visible", !wx.localStorage.getItem("pass-commande") && !fx.hidden && dx.getElementById("apres-pass").hidden);
@@ -793,7 +801,7 @@ async function passJournee() {
     check("formulaire arabe : après l'envoi, code au bon format, même code à Formspree et dans pour_activer",
       ea.length === 1 && FORME.test(t(dx.getElementById("code-commande"))) && ea[0].code === t(dx.getElementById("code-commande")) && ea[0].pour_activer.endsWith("; code: " + ea[0].code));
     check("formulaire arabe : WhatsApp « دفعت 7 دنانير، وأرفق صورة الوصل لـأدوات عملية تونس — الرمز <CODE> — باقة اليوم (24 ساعة) — <الاسم>. » + «دفعت: أرسل صورة الوصل», nom absent de la mémoire",
-      decodeURIComponent(dx.getElementById("pass-preuve-apres").href).endsWith("دفعت 7 دنانير، وأرفق صورة الوصل لـأدوات عملية تونس — الرمز " + ea[0].code + " — باقة اليوم (24 ساعة) — Test.") && t(dx.getElementById("pass-preuve-apres")).includes("دفعت: أرسل صورة الوصل") && t(dx.getElementById("pass-preuve-apres").nextElementSibling).includes("بدون صورة الوصل وبدون وصول الدفع، لا تُفتح باقتك.")
+      decodeURIComponent(dx.getElementById("pass-preuve-apres").href).endsWith("دفعت 7 دنانير، وأرفق صورة الوصل لـأدوات عملية تونس — الرمز " + ea[0].code + " — باقة اليوم (24 ساعة) — Test.") && t(dx.getElementById("pass-preuve-apres")).includes("دفعت: أرسل صورة الوصل") && t(dx.getElementById("pass-preuve-apres").parentElement).includes("بدون صورة الوصل وبدون وصول الدفع، لا تُفتح باقتك.")
       && !/"Test"|a@b\.tn/.test(wx.localStorage.getItem("pass-commande") || ""));
     check("e-mail automatique (AR) : demande au service en langue ar, avec CE code, le nom, l'e-mail et la formule exacte",
       emA.length === 1 && emA[0].site === "outils" && emA[0].langue === "ar" && emA[0].code === ea[0].code && emA[0].nom === "Test" && emA[0].email === "a@b.tn" && emA[0].formule === "Pass Journée - 7 DT - 24 heures");

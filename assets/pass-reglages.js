@@ -61,6 +61,8 @@
     },
     // même vérification que « J'ai un code »
     essayerCode: function (code) { return activerCode(code); },
+    // § 87.2 : « J'ai payé » touché = Pass ouvert 24 h (pass.js lit « pass-provisoire ») : calculs débloqués, en-tête et état redessinés
+    ouvrirProvisoire: function () { annoncerPass(); },
     passOuvert: function () { cacherCommande(); },  // activé (Pass ouvert par activerCode) ou expiré : retour au formulaire
     nouvelle: function (p) { cacherCommande(); try { p.form.scrollIntoView({ block: "start" }); } catch (x) {} }
   });
