@@ -565,7 +565,9 @@ async function passJournee() {
   // fermé tout seul à la fin, jamais plus de 24 h, jamais pour un autre site
   { const tp = Date.now(), prov = (debut, fin, site = "outils") => x => x.localStorage.setItem("pass-provisoire", JSON.stringify({ site, code: "ABCD-2345", debut, fin }));
     const wp = await ouvrir("pass/index.html", { avant: prov(tp - 6e4, tp + 864e5 - 6e4) });
-    check("§ 87 : « pass-provisoire » valide (moins de 24 h) -> Pass ouvert (carte d'état et en-tête cochés)", wp.eval("passActif()") && !wp.document.getElementById("pass-etat").hidden && !!wp.document.querySelector(".entete-pass.actif"));
+    check("§ 87 : « pass-provisoire » valide (moins de 24 h) -> Pass ouvert (carte d'état et en-tête cochés)", wp.eval("passActif()") && !wp.document.getElementById("pass-etat").hidden && !!wp.document.querySelector(".entete-pass.actif") && wp.fautes.length === 0);
+    const wc = await ouvrir("salaire-net/index.html", { avant: prov(tp - 6e4, tp + 864e5 - 6e4) }); await pause(100);
+    check("§ 87 : « pass-provisoire » valide sur un calculateur : Pass actif, aucune erreur JavaScript (pas de rappel de fin)", wc.eval("passActif()") && wc.eval("(() => { try { return etatRappel() === null; } catch (e) { return false; } })()") && wc.fautes.length === 0);
     check("§ 87 : « pass-provisoire » terminé -> Pass fermé", !(await ouvrir("pass/index.html", { avant: prov(tp - 9e7, tp - 1e3) })).eval("passActif()"));
     check("§ 87 : « pass-provisoire » de plus de 24 h (trafiqué) -> Pass fermé", !(await ouvrir("pass/index.html", { avant: prov(tp, tp + 3 * 864e5) })).eval("passActif()"));
     check("§ 87 : « pass-provisoire » d'un autre site -> Pass fermé", !(await ouvrir("pass/index.html", { avant: prov(tp, tp + 36e5, "code-route") })).eval("passActif()")); }

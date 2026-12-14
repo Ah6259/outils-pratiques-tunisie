@@ -310,6 +310,7 @@ function noterFinPass() {
 // { type: "proche" | "fini", fin } ou null
 function etatRappel() {
   const r = lireRappel(), maintenant = Date.now();
+  if (passProvisoire() && !codeActif()) return null;   // § 87.2 : Pass ouvert 24 h en attendant le paiement : pas de rappel de fin
   if (passActif()) {
     const fin = lirePass().fin, reste = Date.parse(fin) - maintenant, duree = PASS.heures * 36e5;   // début = fin - 24 heures
     const proche = duree < 30 * 864e5 ? reste <= duree / 4 : reste <= 7 * 864e5;
