@@ -145,9 +145,12 @@ function choixValeur(nom) {
 document.addEventListener("click", e => {
   const b = e.target.closest(".choix button");
   if (!b) return;
-  b.parentNode.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+  b.parentNode.querySelectorAll("button").forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
   document.dispatchEvent(new Event("recalcul"));
 });
+/* le choix actif est annoncé aux lecteurs d'écran (aria-pressed) ; le recliquer ne change rien, c'est normal (cliquer_tout, 14/12/2026) */
+function marquerChoix() { document.querySelectorAll(".choix button").forEach(x => x.setAttribute("aria-pressed", x.classList.contains("on") ? "true" : "false")); }
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", marquerChoix); else marquerChoix();
 
 function lienWhatsApp(texte) {
   return "https://wa.me/?text=" + encodeURIComponent(texte + " " + location.href.split("?")[0]);

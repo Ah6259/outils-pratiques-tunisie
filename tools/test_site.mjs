@@ -566,6 +566,9 @@ async function passJournee() {
   { const tp = Date.now(), prov = (debut, fin, site = "outils") => x => x.localStorage.setItem("pass-provisoire", JSON.stringify({ site, code: "ABCD-2345", debut, fin }));
     const wp = await ouvrir("pass/index.html", { avant: prov(tp - 6e4, tp + 864e5 - 6e4) });
     check("§ 87 : « pass-provisoire » valide (moins de 24 h) -> Pass ouvert (carte d'état et en-tête cochés)", wp.eval("passActif()") && !wp.document.getElementById("pass-etat").hidden && !!wp.document.querySelector(".entete-pass.actif") && wp.fautes.length === 0);
+    const wa = await ouvrir("auto-entrepreneur/index.html"); await pause(100);
+    const bc = [...wa.document.querySelectorAll(".choix button")];
+    check("boutons de choix : le choix actif porte aria-pressed=\"true\", les autres \"false\" (recliquer le choix actif n'est pas un clic sans effet)", bc.length > 0 && bc.every(x => x.getAttribute("aria-pressed") === (x.classList.contains("on") ? "true" : "false")));
     const wc = await ouvrir("salaire-net/index.html", { avant: prov(tp - 6e4, tp + 864e5 - 6e4) }); await pause(100);
     check("§ 87 : « pass-provisoire » valide sur un calculateur : Pass actif, aucune erreur JavaScript (pas de rappel de fin)", wc.eval("passActif()") && wc.eval("(() => { try { return etatRappel() === null; } catch (e) { return false; } })()") && wc.fautes.length === 0);
     check("§ 87 : « pass-provisoire » terminé -> Pass fermé", !(await ouvrir("pass/index.html", { avant: prov(tp - 9e7, tp - 1e3) })).eval("passActif()"));
