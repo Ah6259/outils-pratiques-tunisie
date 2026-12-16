@@ -241,7 +241,7 @@ check("URL_DOCUMENTS : constante unique dans page.js, adresse du site Documents 
 const wDoc = w;
 const carteDoc = wDoc.document.getElementById("carte-documents");
 check("URL_DOCUMENTS remplie : la carte devient un lien (nouvel onglet), sans badge « bientôt »", carteDoc.tagName === "A"
-  && carteDoc.href === "https://documents.clicvia.com/" && carteDoc.target === "_blank" && carteDoc.rel.includes("noopener")
+  && carteDoc.href === "https://documents.clicvia.com/fr/" /* § 73 : page française -> Documents en français */ && carteDoc.target === "_blank" && carteDoc.rel.includes("noopener")
   && !carteDoc.querySelector(".badge") && !carteDoc.classList.contains("bientot"));
 check("robots.txt indique le plan du site", lire("robots.txt").includes("sitemap.xml"));
 check("LICENSE tous droits réservés", lire("LICENSE").includes("Tous droits réservés"));
@@ -376,7 +376,7 @@ for (const [calc, champ, mot] of [["salaire-net", "montant", "fiches de paie"], 
     w = await page(p, lang); d = w.document;
     const b = d.getElementById("lien-pro"), a = b?.querySelector("a");
     check(`${p} (${lang}) : cadre affiché après le calcul, lien vers l'annuaire (nouvel onglet, noopener)`, !!a && !b.hidden
-          && a.href === COMPTABLES && a.target === "_blank" && a.rel.includes("noopener") && a.dataset.compteur === `lien-comptables/${calc}`);
+          && a.href === (lang === "ar" ? COMPTABLES + "ar/" : COMPTABLES) /* § 73 */ && a.target === "_blank" && a.rel.includes("noopener") && a.dataset.compteur === `lien-comptables/${calc}`);
     const src = new JSDOM(lireSource(p)).window.document.getElementById("lien-pro");   // la page bilingue (source) a les deux textes
     const fr = src?.querySelector('[data-l="fr"]')?.textContent || "", ar = src?.querySelector('[data-l="ar"]')?.textContent || "";
     check(`${p} (${lang}) : texte français et arabe, sobre (jamais « meilleur »)`, fr.includes(mot) && fr.includes("près de chez vous")
@@ -940,7 +940,7 @@ async function boutonComptables() {
   for (const p of TOUTES) for (const lang of ["fr", "ar"]) {
     const wx = await page(p, lang), a = wx.document.querySelector("#entete nav.menu a.menu-annuaire");
     const img = a?.querySelector("img");
-    if (!a || a.href !== ANNU || a.target !== "_blank" || !a.rel.includes("noopener") || a.dataset.compteur !== "lien-site/comptables" || !img ||
+    if (!a || a.href !== (lang === "ar" ? ANNU + "ar/" : ANNU) /* § 73 */ || a.target !== "_blank" || !a.rel.includes("noopener") || a.dataset.compteur !== "lien-site/comptables" || !img ||
         !img.getAttribute("src").endsWith("assets/logo-comptables.svg") || !a.textContent.includes(lang === "fr" ? "Trouver un comptable" : "ابحث عن محاسب")) ko.push(p + " " + lang);
   }
   check(`menu de l'en-tête : bouton « Trouver un comptable » / « ابحث عن محاسب » avec le logo de l'annuaire, sur toutes les pages ${ko.join(", ")}`, ko.length === 0);
@@ -1109,6 +1109,37 @@ async function boutonPartager() {
   check("DESIGN.1 : liens du pied de page à 44 px à toucher", /footer nav a\{min-height:44px/.test(st));
   check("DESIGN.1 : rangée qui défile estompée au bout (aussi de droite à gauche)", /\.deborde-fin\{[^}]*mask-image/.test(st) && /\[dir="rtl"\] \.deborde-fin/.test(st));
   check("DESIGN.1 : le menu du haut reçoit « deborde-fin » tant qu'il reste à voir (page.js)", /var SEL = "\.menu \.wrap"/.test(pj) && /classList\.toggle\("deborde-fin"/.test(pj));
+}
+
+// § 73 (16/12/2026, robot liens-sites de projets-ahmed) : un lien vers un AUTRE de nos sites = même langue que la page
+// (Documents : arabe à la racine, français sous /fr/ ; les autres : arabe sous /ar/ ; annuaires : accueil, gouvernorats, métiers seulement)
+{
+  const ICI73 = "outils.clicvia.com";
+  const AR_SOUS_AR = new Set(["clicvia.com", "immobilier.clicvia.com", "prix-eau.clicvia.com", "hygiene.clicvia.com", "concours.clicvia.com",
+    "appels-offres.clicvia.com", "tendances.clicvia.com", "code.clicvia.com", "outils.clicvia.com", "voiture.clicvia.com", "comptes.clicvia.com", "eau.clicvia.com"]);
+  const ANNU = new Set(["pros.clicvia.com", "auto-ecoles.clicvia.com", "avocats.clicvia.com", "comptables.clicvia.com", "mariage.clicvia.com", "entreprises.clicvia.com"]);
+  const malLangue = (href, l, ici) => {
+    let u; try { u = new URL(href); } catch (e) { return false; }
+    if (u.host === ici || u.search) return false;
+    const p = u.pathname, a = p.startsWith("/ar/"), f = p.startsWith("/fr/");
+    if (u.host === "documents.clicvia.com") return l === "ar" ? f : !f;
+    if (AR_SOUS_AR.has(u.host) || (ANNU.has(u.host) && /^\/(?:ar\/)?(?:(?:gouvernorat|metier|chiffres)\/.*)?$/.test(p))) return l === "ar" ? !a : a;
+    return false;
+  };
+  const mal73 = [];
+  (function voir(d) {
+    for (const n of readdirSync(join(root, d))) {
+      if (["node_modules", ".git", "tools", "donnees", "data"].includes(n)) continue;
+      const p = d ? d + "/" + n : n;
+      if (statSync(join(root, p)).isDirectory()) voir(p);
+      else if (n.endsWith(".html")) {
+        const h = readFileSync(join(root, p), "utf8"), l = ((h.match(/<html\b[^>]*\blang="([a-z]{2})/) || [])[1] || "fr");
+        if (l !== "fr" && l !== "ar") continue;
+        for (const m of h.matchAll(/<a\b[^>]*?\shref="(https:\/\/[^"]+)"/g)) if (malLangue(m[1], l, ICI73)) mal73.push(`${p} -> ${m[1]}`);
+      }
+    }
+  })("");
+  check(`§ 73 : liens vers nos autres sites dans la langue de la page (${mal73.length} : ${mal73.slice(0, 3).join(" ; ")})`, !mal73.length);
 }
 
 console.log(erreurs ? `\n${erreurs} PROBLÈME(S)` : "\nTOUT PASSE");

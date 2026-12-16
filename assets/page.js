@@ -70,7 +70,7 @@ const MENU_SITE = [
         </div>
       </div>
       <nav class="menu" aria-label="${T("Calculateurs", "الحاسبات")}"><div class="wrap">${MENU_SITE.map(([h, fr, ar, ico]) => /^https:/.test(h)
-        ? `<a class="menu-annuaire" href="${h}" target="_blank" rel="noopener" data-compteur="lien-site/comptables">${ico ? `<img src="${racine}${ico}" alt="" width="20" height="20">` : ""}${T(fr, ar)}</a>`
+        ? `<a class="menu-annuaire" href="${T(h, h + "ar/")}" target="_blank" rel="noopener" data-compteur="lien-site/comptables">${ico ? `<img src="${racine}${ico}" alt="" width="20" height="20">` : ""}${T(fr, ar)}</a>`
         : `<a href="${site}${h}"${location.pathname.endsWith("/" + h) ? ' aria-current="page"' : ""}>${T(fr, ar)}</a>`).join("")}</div></nav>`;
     const p = document.getElementById("pied");
     if (p) p.innerHTML = `
@@ -85,7 +85,7 @@ const MENU_SITE = [
           <a href="${site}a-propos/">${T("Comment fonctionne le site ?", "كيف يعمل الموقع؟")}</a>
           ${site ? `<a href="${site}pass/">${T("Pass Journée", "باقة اليوم")}</a>` : ""}
           <a href="${site}#avis">${T("Votre avis", "رأيك")}</a>
-        <a href="https://clicvia.com/" rel="noopener" target="_blank">${T("Tous nos services", "كل خدماتنا")}</a>
+        <a href="${T("https://clicvia.com/", "https://clicvia.com/ar/")}" rel="noopener" target="_blank">${T("Tous nos services", "كل خدماتنا")}</a>
         <a href="${T("https://clicvia.com/confidentialite/", "https://clicvia.com/ar/confidentialite/")}" rel="noopener" target="_blank">${T("Confidentialité", "الخصوصية")}</a>
         <a href="${T("https://clicvia.com/conditions/", "https://clicvia.com/ar/conditions/")}" rel="noopener" target="_blank">${T("Conditions d'utilisation", "شروط الاستعمال")}</a>
         </nav>
@@ -128,7 +128,8 @@ const MENU_SITE = [
     const c = document.getElementById("carte-documents");
     if (!URL_DOCUMENTS || !c || c.tagName === "A") return;
     const a = document.createElement("a");
-    a.className = "carte outil"; a.id = c.id; a.href = URL_DOCUMENTS; a.target = "_blank"; a.rel = "noopener";
+    a.className = "carte outil"; a.id = c.id; a.href = T(URL_DOCUMENTS + "fr/", URL_DOCUMENTS);   // § 73 : Documents = arabe à la racine, français sous fr/
+    a.target = "_blank"; a.rel = "noopener";
     a.innerHTML = c.innerHTML;
     const badge = a.querySelector(".badge"); if (badge) badge.remove();
     a.insertAdjacentHTML("beforeend", '<span class="fleche">→</span>');
