@@ -418,7 +418,7 @@ for (const p of TOUTES) {
   const morts = tuilesSansLien(new JSDOM(lire(p)).window.document);
   check(`${p} : aucune carte avec une icône sans lien (pas de faux bouton)${morts.length ? " → " + morts.join(" | ") : ""}`, !morts.length);
 }
-check("accueil : « 1 calcul gratuit par jour, sans inscription » dans l'intro (FR + AR), sans badge", /1 calcul gratuit par jour, sans inscription/.test(lire("index.html")) && /حساب مجاني كل يوم، دون تسجيل/.test(lire("ar/index.html")) && !/badge-c|class="paie-confiance"/.test(lire("index.html") + lire("ar/index.html")));
+check("accueil : « 1 calcul gratuit par jour » dans l'intro courte (FR + AR, TITRES.COURTS § 93 du 16/12/2026), titre en 2 lignes, sans badge", /<p class="intro">[^<]*(<span[^>]*>)?Calculés selon les règles officielles de 2026\. 1 calcul gratuit par jour\./.test(lire("index.html")) && /حساب مجاني كل يوم\./.test(lire("ar/index.html")) && /<h1>[^]*?<br>[^]*?<\/h1>/.test(lire("index.html") + lire("ar/index.html")) && !/badge-c|class="paie-confiance"/.test(lire("index.html") + lire("ar/index.html")));
 await passJournee();
 await boutonComptables();
 await boutonPartager();
