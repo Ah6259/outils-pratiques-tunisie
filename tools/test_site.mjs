@@ -733,7 +733,7 @@ async function passJournee() {
     t(apresP).includes("nous activons ce code") && t(apresP).includes("le code est essayé tout seul") && t(apresP).includes("24 heures à partir de l'activation") &&
     t(apresP).includes("Vous avez oublié le code dans le motif ? Ce n'est pas grave : envoyez quand même la preuve sur WhatsApp, nous retrouvons votre demande."));
   check("commande : le MÊME code part à Formspree (champ code) et dans la ligne pour_activer (« … ; code: ABCD-EF23 »), sujet de l'e-mail avec le code",
-    envoi.code === codeVu && String(envoi.pour_activer) === "action: paye ; nom: Test Client ; telephone: 98765432 ; code: " + codeVu && String(envoi._subject).includes(codeVu));
+    envoi.code === codeVu && String(envoi.pour_activer) === "action: paye ; site: outils ; nom: Test Client ; telephone: 98765432 ; code: " + codeVu && String(envoi._subject).includes(codeVu));
   // ---- E-MAIL AUTOMATIQUE (A.17, 25/11/2026 : méthode projets-ahmed/outils communs/email-clients/BRANCHER-UN-SITE.md) ----
   const jsonEmailFr = emails[0] ? JSON.parse(emails[0].o.body) : {};
   check("e-mail automatique (FR) : UNE demande à https://api-email.clicvia.com/inscription (POST JSON, keepalive) avec site outils, langue fr, nom, e-mail, CE code, formule exacte du formulaire",

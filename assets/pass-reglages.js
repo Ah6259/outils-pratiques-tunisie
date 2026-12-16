@@ -51,7 +51,7 @@
       d.set("_subject", "Pass Journée — Outils pratiques Tunisie — code " + c.code);
     },
     // ligne prête à recopier dans le bouton GitHub « pass » (dépôt privé outils-pass) : action, nom, téléphone, CODE
-    pourActiver: function (c) { return "action: paye ; nom: " + c.nom + " ; telephone: " + c.tel + " ; code: " + c.code; },
+    pourActiver: function (c) { return "action: paye ; site: outils ; nom: " + c.nom + " ; telephone: " + c.tel + " ; code: " + c.code; },
     // la commande en attente n'est regardée qu'APRÈS la revérification du Pass déjà gardé (window.PASS_PRET de pass.js), comme avant
     attendreRetour: function () {
       return new Promise(function (ok) {
