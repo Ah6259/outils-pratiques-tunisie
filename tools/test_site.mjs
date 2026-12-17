@@ -404,6 +404,29 @@ check("lien vers l'annuaire : aucun nouveau domaine dans la CSP", !TOUTES.some(p
 // ---- Affichage : éléments cachés et faux boutons (06/10/2026) ----
 check("style : [hidden]{display:none!important} (l'encart des comptables et tout élément caché par le JS restent cachés malgré un display:flex/grid)",
       /\[hidden\]\{display:none!important\}/.test(lire("assets/style.css").replace(/\s+/g, "")));
+// clicvia-ds (§ 91, lot 3 du 17/12/2026) : design system commun chargé AVANT style.css (même ?v=), <html class="ds">, police hébergée dans
+// le site (aucun Google Fonts : pages + CSP font-src 'self'), police de la langue préchargée, couleur d'identité --p, langue et pied communs
+{ const ds = [], pagesDs = [];
+  const tour = d => { for (const n of readdirSync(join(root, d))) { const r = d ? d + "/" + n : n;
+    if (/^(node_modules|tools|assets|donnees|captures|\.git)$/.test(n)) continue;
+    if (statSync(join(root, r)).isDirectory()) tour(r); else if (n === "index.html") pagesDs.push(r); } };
+  tour("");
+  for (const p of pagesDs) { const h = readFileSync(join(root, p), "utf8");
+    if (/fonts\.(googleapis|gstatic)\.com/.test(h)) ds.push(p + " : Google Fonts");
+    if (!/<link rel="stylesheet" href="[^"]*assets\/style\.css/.test(h)) continue;
+    const m = h.match(/<link rel="stylesheet" href="[^"]*assets\/clicvia-ds\/clicvia-ds\.css(\?v=\w+)?">\n<link rel="stylesheet" href="[^"]*assets\/style\.css(\?v=\w+)?">/);
+    if (!m || m[1] !== m[2]) ds.push(p + " : module pas juste avant style.css (même ?v=)");
+    if (/Content-Security-Policy/.test(h) && !/font-src 'self'/.test(h)) ds.push(p + " : CSP sans font-src 'self'");
+    if (p.startsWith("video/")) continue;
+    if (!/<html [^>]*class="ds"/.test(h)) ds.push(p + " : <html class=\"ds\"> absent");
+    if (!new RegExp(`clicvia-ds/fonts/${/<html lang="ar"/.test(h) ? "noto-kufi-arabic" : "figtree-latin"}\\.woff2" as="font"`).test(h)) ds.push(p + " : police de la langue non préchargée"); }
+  check(`clicvia-ds (§ 91) : ${pagesDs.length} pages branchées (module avant style.css, class="ds", police hébergée, CSP font-src 'self') ${ds.slice(0, 4).join(" | ")}`, pagesDs.length > 0 && !ds.length);
+  const cssDs = readFileSync(join(root, "assets/style.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, ""), jsDs = readFileSync(join(root, "assets/page.js"), "utf8");
+  check("clicvia-ds (§ 91) : fichiers du module présents, couleur --p du site, polices du module (plus de pile Figtree / Noto Kufi dans style.css)",
+    ["clicvia-ds.css", "fonts/figtree-latin.woff2", "fonts/noto-kufi-arabic.woff2"].every(f => existsSync(join(root, "assets/clicvia-ds", f)))
+    && /--p:/.test(cssDs) && !/Figtree,|"Noto Kufi Arabic",/.test(cssDs));
+  check("clicvia-ds (§ 91) : pied signé Clicvia (.ds-signature)" + (true ? " et sélecteur de langue commun (.ds-langues « Fr | ع »)" : ""),
+    /class="ds-signature"/.test(jsDs) && (!true || /class="ds-langues"/.test(jsDs))); }
 // Tuiles « icône + petit texte » qui ont l'air de boutons mais ne mènent nulle part (supprimées le 06/10/2026, demande d'Ahmed)
 // (une étiquette en gras dans un encadré qui donne une vraie information, ex. « Coût : 50 DT », n'est pas une tuile)
 const tuilesSansLien = doc => [...doc.body.querySelectorAll("*")].filter(el => {
@@ -1055,11 +1078,11 @@ async function boutonPartager() {
   check("ancien lien salaire-net/?lang=ar#detail -> renvoyé vers ar/salaire-net/#detail", r.allers.length === 1 && r.allers[0] === SITE + "ar/salaire-net/#detail");
   r = await avecRenvoi("ar/credit/index.html", "?x=1");
   check("page arabe ouverte directement (lien partagé, Google) : aucun renvoi", r.allers.length === 0 && r.w.document.documentElement.lang === "ar");
-  r.w.document.querySelector("#entete button.langue").click();
+  r.w.document.querySelector("#entete a.langue").click();
   check("bouton de langue de la page arabe -> page française, mêmes paramètres", r.allers.length === 1 && r.allers[0] === SITE + "credit/?x=1"
-    && r.w.document.querySelector("#entete button.langue").textContent === "Fr");
+    && r.w.document.querySelector("#entete a.langue").textContent === "Fr");
   r = await avecRenvoi("index.html", "");
-  r.w.document.querySelector("#entete button.langue").click();
+  r.w.document.querySelector("#entete a.langue").click();
   check("bouton de langue de l'accueil -> ar/", r.allers.length === 1 && r.allers[0] === SITE + "ar/");
   r = await avecRenvoi("pass/conditions/index.html", "", SITE + "ar/pass/");
   check("pass/conditions/ en français sans choix gardé : reste en français (jamais de bascule automatique)", r.allers.length === 0 && r.w.document.documentElement.lang === "fr");

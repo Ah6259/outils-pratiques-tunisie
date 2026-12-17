@@ -51,6 +51,16 @@ const MENU_SITE = [
 
   window.T = (fr, ar) => html.lang === "ar" ? ar : fr;
 
+  // sélecteur de langue commun clicvia-ds (§ 91, 17/12/2026) : « Fr | ع » ; la langue de la page est marquée (aria-current), l'AUTRE
+  // (class="langue", vrai lien vers l'autre adresse) change de langue ; au téléphone, seule l'autre langue reste visible (44 px)
+  function langues() {
+    const esc = s => String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+    const autre = FIXE ? (html.dataset.autreLangue || "") : "?lang=" + (html.lang === "ar" ? "fr" : "ar");
+    const lien = (l, court, long) => html.lang === l
+      ? `<a aria-current="true" href="${esc(location.pathname)}" hreflang="${l}" lang="${l}" title="${long}">${court}</a>`
+      : `<a class="langue" href="${esc(autre)}" hreflang="${l}" lang="${l}" title="${long}">${court}</a>`;
+    return `<nav class="ds-langues" aria-label="${T("Langue", "اللغة")}">${lien("fr", "Fr", "Français")}${lien("ar", "ع", "العربية")}</nav>`;
+  }
   function cadre() {
     // bouton doré « Pass Journée » : SEULEMENT sur les calculateurs et les pages du Pass (<body data-pass>),
     // jamais sur l'accueil (décision d'Ahmed, 06/10/2026 : le visiteur partirait). Voir assets/pass.js.
@@ -66,7 +76,7 @@ const MENU_SITE = [
         <div class="entete-boutons">
           ${passIci ? `<a class="entete-pass${typeof passActif === "function" && passActif() ? " actif" : ""}" href="${site}pass/"><span class="long">${T("Pass Journée", "باقة اليوم")}</span><span class="court">${T("Pass", "الباقة")}</span></a>` : ""}
           <button class="partager" type="button" aria-label="${T("Partager cette page", "شارك هذه الصفحة")}" title="${T("Partager", "شارك")}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg></button>
-          <button class="langue" type="button" aria-label="${T("Lire en arabe", "Lire en français")}" title="${T("العربية", "Français")}">${T("ع", "Fr")}</button>
+          ${langues()}
         </div>
       </div>
       <nav class="menu" aria-label="${T("Calculateurs", "الحاسبات")}"><div class="wrap">${MENU_SITE.map(([h, fr, ar, ico]) => /^https:/.test(h)
@@ -75,6 +85,7 @@ const MENU_SITE = [
     const p = document.getElementById("pied");
     if (p) p.innerHTML = `
       <div class="wrap">
+        <a class="ds-signature" href="${T("https://clicvia.com/", "https://clicvia.com/ar/")}" rel="noopener">Clicvia</a>
         <div class="pied-logo"><img src="${racine}assets/logo.svg" alt="" width="24" height="24"> ${T("Outils pratiques Tunisie", "أدوات عملية تونس")}</div>
         <nav>
           <a href="${site}salaire-net/">${T("Salaire brut ⇄ net", "الأجر الخام ⇄ الصافي")}</a>
@@ -97,7 +108,8 @@ const MENU_SITE = [
         <p>© 2026 Outils pratiques Tunisie — ${T("tous droits réservés.", "جميع الحقوق محفوظة.")}</p>
       </div>`;
     document.querySelectorAll(".langue").forEach(b =>
-      b.addEventListener("click", () => {
+      b.addEventListener("click", ev => {
+        if (ev && ev.preventDefault) ev.preventDefault();
         const l = html.lang === "ar" ? "fr" : "ar";
         if (!FIXE) return appliquer(l);
         try { localStorage.setItem("langue", l); } catch (e) {}

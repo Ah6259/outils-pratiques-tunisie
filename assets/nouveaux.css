@@ -9,9 +9,9 @@ select.long{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;te
 .cache{display:none !important}
 
 /* encadrés */
-.info{background:var(--vert-tres-clair);border:1px solid var(--vert-clair);border-radius:12px;padding:10px 12px;font-size:13.5px;margin:12px 0 0}
+.info{background:var(--vert-tres-clair);border:1px solid var(--vert-clair);border-radius:var(--ds-r-sm);padding:10px 12px;font-size:13.5px;margin:12px 0 0}
 .info b{color:var(--vert-fonce)}
-.attention{background:#FFF6E5;border:1px solid #F3D9A4;color:#5C4210;border-radius:12px;padding:10px 12px;font-size:13.5px;margin:12px 0 0}
+.attention{background:#FFF6E5;border:1px solid #F3D9A4;color:#5C4210;border-radius:var(--ds-r-sm);padding:10px 12px;font-size:13.5px;margin:12px 0 0}
 .attention a{color:inherit;font-weight:700}
 @media (prefers-color-scheme:dark){ :root:not([data-theme="light"]) .attention{background:#2B2312;border-color:#5C4A20;color:#F3DDB0} }
 
@@ -33,7 +33,7 @@ table.amort tr.annee td{background:var(--vert-tres-clair);font-weight:700}
 .question:last-of-type{border-bottom:0}
 .question > span{font-weight:700;font-size:14.5px}
 .question .choix{flex:none;width:150px}
-.verdict{display:flex;gap:12px;align-items:flex-start;border-radius:14px;padding:14px;margin:4px 0 0}
+.verdict{display:flex;gap:12px;align-items:flex-start;border-radius:var(--ds-r);padding:14px;margin:4px 0 0}
 .verdict svg{flex:none;width:30px;height:30px;stroke-width:2.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .verdict b{display:block;font-size:17px;margin-bottom:2px}
 .verdict ul{margin:6px 0 0;padding-inline-start:18px;font-size:14px}
