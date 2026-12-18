@@ -419,7 +419,7 @@ check("style : [hidden]{display:none!important} (l'encart des comptables et tout
     if (/Content-Security-Policy/.test(h) && !/font-src 'self'/.test(h)) ds.push(p + " : CSP sans font-src 'self'");
     if (p.startsWith("video/")) continue;
     if (!/<html [^>]*class="ds"/.test(h)) ds.push(p + " : <html class=\"ds\"> absent");
-    if (!new RegExp(`clicvia-ds/fonts/${/<html lang="ar"/.test(h) ? "noto-kufi-arabic" : "figtree-latin"}\\.woff2" as="font"`).test(h)) ds.push(p + " : police de la langue non préchargée"); }
+    if (!new RegExp(`clicvia-ds/fonts/${/<html [^>]*lang="ar"/.test(h) ? "noto-kufi-arabic" : "figtree-latin"}\\.woff2" as="font"`).test(h)) ds.push(p + " : police de la langue non préchargée"); }
   check(`clicvia-ds (§ 91) : ${pagesDs.length} pages branchées (module avant style.css, class="ds", police hébergée, CSP font-src 'self') ${ds.slice(0, 4).join(" | ")}`, pagesDs.length > 0 && !ds.length);
   const cssDs = readFileSync(join(root, "assets/style.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, ""), jsDs = readFileSync(join(root, "assets/page.js"), "utf8");
   check("clicvia-ds (§ 91) : fichiers du module présents, couleur --p du site, polices du module (plus de pile Figtree / Noto Kufi dans style.css)",
