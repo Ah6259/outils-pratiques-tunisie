@@ -446,3 +446,6 @@ html[dir="rtl"] .aide-une{right:auto;left:-7px}
 h1,h2,h3{letter-spacing:-.015em}
 .entete-pass,.btn-pass-petit{display:inline-flex;align-items:center;min-height:var(--ds-cible)}
 .avis-envoyer,.btn-avis-autre,.btn-video-partager,.btn-video-site{min-height:var(--ds-cible)}
+
+/* § 97 (Ahmed, 20/12/2026) : haut de page léger — crédit de la photo dans le pied (« auteurs et licences » -> a-propos/#photos) */
+.hero .illus figcaption{display:none}
