@@ -367,3 +367,4 @@ Fichier lu automatiquement par Claude Code au début de chaque session dans ce d
   juste avant style.css (même `?v=`), police hébergée (Figtree / Noto Kufi Arabic préchargée sur les pages arabes), plus de Google Fonts (CSP
   `font-src 'self'`). Couleur du site = `--p` (vert, clair en sombre) ; arrondis / ombres / polices = jetons `--ds-*` ; sélecteur de langue
   commun `.ds-langues` « Fr | ع » (page.js) ; pied `.ds-pied` signé Clicvia. Test « clicvia-ds (§ 91) » dans test_site.mjs.
+- **30/12/2026 — page du Pass (§ 104)** : paragraphe sous le titre et titre de la carte retirés ; titre 2 lignes « Pass Journée » / « tous les calculs pendant 24 heures » (`.titre-alerte`, sans logo). Version 20261230a.
