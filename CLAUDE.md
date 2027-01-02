@@ -368,3 +368,4 @@ Fichier lu automatiquement par Claude Code au début de chaque session dans ce d
   `font-src 'self'`). Couleur du site = `--p` (vert, clair en sombre) ; arrondis / ombres / polices = jetons `--ds-*` ; sélecteur de langue
   commun `.ds-langues` « Fr | ع » (page.js) ; pied `.ds-pied` signé Clicvia. Test « clicvia-ds (§ 91) » dans test_site.mjs.
 - **30/12/2026 — page du Pass (§ 104)** : paragraphe sous le titre et titre de la carte retirés ; titre 2 lignes « Pass Journée » / « tous les calculs pendant 24 heures » (`.titre-alerte`, sans logo). Version 20261230a.
+- **02/01/2027 — langue (§ 110)** : toucher « ع » ou « Cette page en arabe » ramenait le visiteur à l'ancienne langue : le choix n'était pas gardé. Il est gardé au toucher de tout lien `a[hreflang]` (début d'assets/page.js), et une page que l'on quitte (`partie`) ne le réécrit plus. Test « langue : le choix est gardé » de test_site.mjs (vérifié par sabotage).
